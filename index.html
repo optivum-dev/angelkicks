@@ -789,8 +789,17 @@
                   + Dodaj
                 </button>
               </div>
+<!-- [WSTAW TUTAJ] Klawiaturka z ułamkami do rozmiaru -->
+              <div class="ak-fraction-keypad" role="group" aria-label="Klawiatura ułamków dla rozmiaru">
+                <span class="text-[11px] font-bold text-zinc-500 mr-1">Ułamki:</span>
+                <button type="button" onclick="insertFractionToSize('½')" class="ak-fraction-btn" title="Wstaw ½">½</button>
+                <button type="button" onclick="insertFractionToSize('⅓')" class="ak-fraction-btn" title="Wstaw ⅓">⅓</button>
+                <button type="button" onclick="insertFractionToSize('⅔')" class="ak-fraction-btn" title="Wstaw ⅔">⅔</button>
+                <button type="button" onclick="insertFractionToSize('¼')" class="ak-fraction-btn" title="Wstaw ¼">¼</button>
+                <button type="button" onclick="insertFractionToSize('¾')" class="ak-fraction-btn" title="Wstaw ¾">¾</button>
+                <button type="button" onclick="insertFractionToSize('.5')" class="ak-fraction-btn" title="Wstaw .5">.5</button>
+              </div>
               <div id="adminCustomSizesList" class="space-y-2 pt-1"></div>
-            </div>
 
             <div class="flex items-center justify-end gap-2.5 pt-2">
               <button id="submitProductFormBtn" type="submit" class="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition-colors">
@@ -3804,6 +3813,21 @@ updateCheckoutStepper(3);
       renderDraftAdminSizes();
     }
     window.addCustomAdminSize = addCustomAdminSize;
+
+function insertFractionToSize(fractionText) {
+      const inp = document.getElementById('newSizeLabelInput');
+      if (!inp) return;
+      const current = String(inp.value || '');
+      const start = typeof inp.selectionStart === 'number' ? inp.selectionStart : current.length;
+      const end = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : current.length;
+      inp.value = `${current.slice(0, start)}${fractionText}${current.slice(end)}`;
+      const nextPos = start + fractionText.length;
+      inp.focus();
+      try {
+        inp.setSelectionRange(nextPos, nextPos);
+      } catch (_) {}
+    }
+    window.insertFractionToSize = insertFractionToSize;
 
     function updateDraftAdminSizeQty(idx, val) {
       if (!draftAdminSizes[idx]) return;
