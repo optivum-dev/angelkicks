@@ -262,6 +262,7 @@ body {
   background-image: var(--ak-body-bg-image);
   background-attachment: fixed;
   color: var(--ak-text);
+  overflow-x: clip;
   transition:
     background-color 0.3s ease,
     background-image 0.3s ease,
@@ -378,6 +379,55 @@ header.glass-nav::after {
   border: 1px solid color-mix(in srgb, var(--ak-gold) 35%, transparent);
 }
 
+/* Mała klawiaturka z ułamkami dla rozmiarów */
+.ak-fraction-keypad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.875rem;
+  background-color: var(--ak-surface);
+  border: 1px dashed var(--ak-border-strong);
+}
+
+.ak-fraction-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.35rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  border-radius: 0.625rem;
+  background-color: var(--ak-surface-alt);
+  color: var(--ak-text);
+  border: 1px solid var(--ak-border);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.ak-fraction-btn:hover {
+  background-color: var(--ak-accent-soft);
+  border-color: var(--ak-accent);
+  color: var(--ak-accent-hover);
+  transform: translateY(-1px);
+}
+
+.ak-fraction-btn:active {
+  background-color: var(--ak-accent);
+  border-color: var(--ak-accent);
+  color: var(--ak-accent-contrast);
+  transform: scale(0.96);
+}
+
 /* Pola formularzy i focus ringi */
 input:focus,
 select:focus,
@@ -459,10 +509,161 @@ button:focus-visible {
   }
 }
 
+/* ==========================================================================
+   DOSTOSOWANIE DO URZĄDZEŃ: MOBILNE, TABLETY, STACJONARNE, DOTYKOWE, INNE
+   ========================================================================== */
+
+/* 1. Urządzenia mobilne (smartfony — do 639.98px) */
+@media (max-width: 639.98px) {
+  body {
+    background-attachment: scroll;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  header.glass-nav {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Zapobiega automatycznemu przybliżaniu ekranu na iOS podczas pisania */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  #cartPanel {
+    max-width: 100vw;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  #cookieBanner {
+    left: max(0.75rem, env(safe-area-inset-left, 0.75rem));
+    right: max(0.75rem, env(safe-area-inset-right, 0.75rem));
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+  }
+
+  #toastBanner {
+    left: 1rem;
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+  }
+
+  .ak-fraction-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .ak-fraction-btn {
+    width: 100%;
+    min-height: 2.35rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* 2. Tablety i małe ekrany poziome (640px – 1023.98px) */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  #productsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #cartPanel {
+    max-width: 28rem;
+  }
+}
+
+/* 3. Urządzenia stacjonarne i laptopy (od 1024px wzwyż) */
+@media (min-width: 1024px) {
+  main {
+    min-height: calc(100vh - 14rem);
+  }
+
+  .card-hover:hover {
+    transform: translateY(-5px);
+  }
+
+  .ak-fraction-btn {
+    min-width: 2.4rem;
+    height: 2.05rem;
+  }
+}
+
+/* 4. Duże monitory i stacje robocze (od 1440px wzwyż) */
+@media (min-width: 1440px) {
+  #catalogScreen,
+  #productDetailScreen,
+  #checkoutScreen,
+  #adminPanelScreen,
+  #clientOrdersScreen,
+  #clientOrdersStatusScreen,
+  #clientOrderDetailsScreen {
+    max-width: 84rem;
+  }
+}
+
+/* 5. Urządzenia dotykowe (brak kursora myszy / główny wskaźnik dotykowy) */
+@media (hover: none) and (pointer: coarse) {
+  .card-hover:hover {
+    transform: none;
+    box-shadow: var(--ak-card-shadow);
+  }
+
+  button,
+  select,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  .ak-fraction-btn {
+    min-height: 2.5rem;
+  }
+}
+
+/* 6. Orientacja pozioma na małych ekranach (np. telefon obrócony bokiem) */
+@media (max-height: 500px) and (orientation: landscape) {
+  header.glass-nav .h-16,
+  header.glass-nav .h-20 {
+    height: 3.5rem;
+  }
+
+  #authModalOverlay > div:last-child {
+    max-height: 86vh;
+  }
+}
+
+/* 7. Tryb druku */
+@media print {
+  header,
+  footer,
+  #topBannersContainer,
+  #seasonDecorOverlay,
+  #subcategoriesDimmer,
+  #cookieBanner,
+  #cartDrawerOverlay,
+  #authModalOverlay,
+  #toastBanner,
+  .ak-fraction-keypad {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   header.glass-nav,
   .card-hover,
+  .ak-fraction-btn,
   .ak-flake {
     transition: none;
     animation: none;
