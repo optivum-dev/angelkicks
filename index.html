@@ -3625,11 +3625,30 @@ updateCheckoutStepper(3);
     }
     window.submitCardOrder = submitCardOrder;
 
-    function isOrderExpiredForClient(ord, nowMs = Date.now()) {
+function isOrderExpiredForClient(ord, nowMs = Date.now()) {
       if (!ord || ord.status !== 'Anulowane') return false;
-      const cancelledTimestamp = Number(ord.cancelledAt || ord.updatedAt || ord.createdAt || 0);
+      const cancelledTimestamp = getOrderCancelledTimestamp(ord);
       if (!cancelledTimestamp) return false;
       return (nowMs - cancelledTimestamp) >= CANCELLED_CLIENT_TTL_MS;
+    }
+
+function getOrderCancelledTimestamp(ord) {
+      if (!ord || ord.status !== 'Anulowane') return 0;
+      const raw = ord.cancelledAt ?? ord.updatedAt ?? ord.createdAt ?? 0;
+      const ts = Number(raw);
+      return Number.isFinite(ts) && ts > 0 ? ts : 0;
+    }
+
+    function formatRemainingClientVisibility(ord, nowMs = Date.now()) {
+      const cancelledTs = getOrderCancelledTimestamp(ord);
+      if (!cancelledTs) return '';
+      const remainingMs = CANCELLED_CLIENT_TTL_MS - (nowMs - cancelledTs);
+      if (remainingMs <= 0) return 'Wygasło (ukryte u klienta)';
+      const totalMinutes = Math.ceil(remainingMs / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours > 0) return `Zniknie u klienta za ${hours} godz. ${minutes} min`;
+      return `Zniknie u klienta za ${minutes} min`;
     }
 
     function getOrdersForClientView() {
@@ -3686,20 +3705,25 @@ updateCheckoutStepper(3);
           return `
             <div class="bg-white rounded-3xl border border-zinc-200 p-5 sm:p-6 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100">
-                <div>
-                  <div class="font-black text-base text-zinc-900">${escapeXml(ord.id)}</div>
-                  <div class="text-xs text-zinc-500">
-                    ${escapeXml(ord.date || '')}
-                    ${isAdmin && ord.customerName ? ` &bull; ${escapeXml(ord.customerName)} ${ord.customerEmail ? `(${escapeXml(ord.customerEmail)})` : ''}` : ''}
-                  </div>
-                </div>
+<div class="flex items-center gap-2 flex-wrap shrink-0">
                 <span class="px-3 py-1 rounded-full ${badgeCls} text-xs font-extrabold w-fit">${escapeXml(ord.status || 'Zamówiono')}</span>
+                ${
+                  !isAdmin && isCancelled
+                    ? `<span class="text-[11px] font-semibold text-rose-600">${escapeXml(formatRemainingClientVisibility(ord))}</span>`
+                    : ''
+                }
               </div>
-              <div class="text-xs text-zinc-700 font-medium">${escapeXml(ord.delivery || '')}</div>
-              <div class="border-t border-zinc-100 pt-2.5 space-y-1.5">
-                ${(ord.items || []).map((it) => `<div class="flex justify-between text-xs sm:text-sm text-zinc-800"><span>${escapeXml(it.name)} (${escapeXml(it.size)}) &times; ${it.qty}</span><span class="font-bold">${formatPLN((Number(it.price) || 0) * (Number(it.qty) || 0))}</span></div>`).join('')}
-              </div>
-              <div class="flex justify-between text-sm sm:text-base font-black text-zinc-900 pt-2 border-t border-zinc-200"><span>Razem</span><span>${formatPLN(ord.totals?.total || 0)}</span></div>
+            </div>
+            <div class="text-xs text-zinc-700 font-medium">${escapeXml(ord.delivery || '')}</div>
+            <div class="border-t border-zinc-100 pt-2.5 space-y-1.5">
+              ${(ord.items || [])
+                .map((it) => {
+                  const varTxt = it?.variant ? ` • Rodzaj: ${it.variant}` : '';
+                  return `<div class="flex items-baseline justify-between gap-4 text-xs sm:text-sm text-zinc-800"><span>${escapeXml(it.name)} (${escapeXml(it.size)}${escapeXml(varTxt)}) &times; ${it.qty}</span><span class="font-bold whitespace-nowrap shrink-0">${formatPLN((Number(it.price) || 0) * (Number(it.qty) || 0))}</span></div>`;
+                })
+                .join('')}
+            </div>
+            <div class="flex items-baseline justify-between gap-4 text-sm sm:text-base font-black text-zinc-900 pt-2 border-t border-zinc-200"><span>Razem</span><span class="whitespace-nowrap shrink-0">${formatPLN(ord.totals?.total || 0)}</span></div>
             </div>
           `;
         })
@@ -3759,6 +3783,11 @@ updateCheckoutStepper(3);
                 <div class="text-xs text-zinc-500">${escapeXml(ord.customerName || 'Klient')} ${ord.customerEmail ? `(${escapeXml(ord.customerEmail)})` : ''} &bull; ${escapeXml(ord.date || '')}</div>
                 <div class="text-xs text-zinc-700 font-medium mt-0.5">${escapeXml(ord.delivery || '')}</div>
                 ${ord.status === 'Anulowane' ? '<div class="text-[11px] text-rose-600 font-semibold mt-0.5">U klienta zniknie automatycznie po 24h od anulowania.</div>' : ''}
+${
+                ord.status === 'Anulowane' && formatRemainingClientVisibility(ord)
+                  ? `<div class="text-[11px] text-rose-700 font-bold mt-0.5">${escapeXml(formatRemainingClientVisibility(ord))}</div>`
+                  : ''
+              }
               </div>
               <div class="flex items-center gap-2">
                 <label class="text-xs font-bold text-zinc-600">Status:</label>
@@ -6348,25 +6377,25 @@ state.ordersFilters = state.ordersFilters || {
         return `
           <div class="bg-white rounded-3xl border border-zinc-200 p-5 sm:p-6 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100">
-              <div>
-                <div class="font-black text-base text-zinc-900">${escapeXml(ord.id)}</div>
-                <div class="text-xs text-zinc-500">
-                  ${escapeXml(ord.date || '')}
-                  ${isAdmin && ord.customerName ? ` &bull; ${escapeXml(ord.customerName)} ${ord.customerEmail ? `(${escapeXml(ord.customerEmail)})` : ''}` : ''}
-                </div>
+<div class="flex items-center gap-2 flex-wrap shrink-0">
+                <span class="px-3 py-1 rounded-full ${badgeCls} text-xs font-extrabold w-fit">${escapeXml(ord.status || 'Zamówiono')}</span>
+                ${
+                  !isAdmin && isCancelled
+                    ? `<span class="text-[11px] font-semibold text-rose-600">${escapeXml(formatRemainingClientVisibility(ord))}</span>`
+                    : ''
+                }
               </div>
-              <span class="px-3 py-1 rounded-full ${badgeCls} text-xs font-extrabold w-fit">${escapeXml(ord.status || 'Zamówiono')}</span>
             </div>
             <div class="text-xs text-zinc-700 font-medium">${escapeXml(ord.delivery || '')}</div>
             <div class="border-t border-zinc-100 pt-2.5 space-y-1.5">
               ${(ord.items || [])
                 .map((it) => {
                   const varTxt = it?.variant ? ` • Rodzaj: ${it.variant}` : '';
-                  return `<div class="flex justify-between text-xs sm:text-sm text-zinc-800"><span>${escapeXml(it.name)} (${escapeXml(it.size)}${escapeXml(varTxt)}) &times; ${it.qty}</span><span class="font-bold">${formatPLN((Number(it.price) || 0) * (Number(it.qty) || 0))}</span></div>`;
+                  return `<div class="flex items-baseline justify-between gap-4 text-xs sm:text-sm text-zinc-800"><span>${escapeXml(it.name)} (${escapeXml(it.size)}${escapeXml(varTxt)}) &times; ${it.qty}</span><span class="font-bold whitespace-nowrap shrink-0">${formatPLN((Number(it.price) || 0) * (Number(it.qty) || 0))}</span></div>`;
                 })
                 .join('')}
             </div>
-            <div class="flex justify-between text-sm sm:text-base font-black text-zinc-900 pt-2 border-t border-zinc-200"><span>Razem</span><span>${formatPLN(ord.totals?.total || 0)}</span></div>
+            <div class="flex items-baseline justify-between gap-4 text-sm sm:text-base font-black text-zinc-900 pt-2 border-t border-zinc-200"><span>Razem</span><span class="whitespace-nowrap shrink-0">${formatPLN(ord.totals?.total || 0)}</span></div>
           </div>
         `;
       })
@@ -6430,6 +6459,11 @@ state.ordersFilters = state.ordersFilters || {
               <div class="text-xs text-zinc-500">${escapeXml(ord.customerName || 'Klient')} ${ord.customerEmail ? `(${escapeXml(ord.customerEmail)})` : ''} &bull; ${escapeXml(ord.date || '')}</div>
               <div class="text-xs text-zinc-700 font-medium mt-0.5">${escapeXml(ord.delivery || '')}</div>
               ${ord.status === 'Anulowane' ? '<div class="text-[11px] text-rose-600 font-semibold mt-0.5">U klienta zniknie automatycznie po 24h od anulowania.</div>' : ''}
+${
+                ord.status === 'Anulowane' && formatRemainingClientVisibility(ord)
+                  ? `<div class="text-[11px] text-rose-700 font-bold mt-0.5">${escapeXml(formatRemainingClientVisibility(ord))}</div>`
+                  : ''
+              }
             </div>
             <div class="flex items-center gap-2">
               <label class="text-xs font-bold text-zinc-600">Status:</label>
@@ -6845,6 +6879,9 @@ ${ord.customerPhone ? `<div class="text-xs font-semibold text-zinc-700">Tel: ${e
 
           try {
             await window.angelFirebaseStore.saveOrder(updatedOrder);
+if (typeof updateOrdersBadge === 'function') updateOrdersBadge();
+            if (state.view === 'orders' && typeof renderOrdersScreen === 'function') renderOrdersScreen();
+            if (state.view === 'clientOrders' && typeof renderClientOrdersStatusScreen === 'function') renderClientOrdersStatusScreen();
             showToast(
               restored
                 ? `Anulowano ${orderId} — towar wrócił na stan`
@@ -6853,6 +6890,30 @@ ${ord.customerPhone ? `<div class="text-xs font-semibold text-zinc-700">Tel: ${e
             if (state.view === 'orderDetails' && typeof renderClientOrderDetailsScreen === 'function') {
               renderClientOrderDetailsScreen(orderId);
             }
+            return;
+          } catch (err) {
+            console.error(err);
+            showToast('Błąd zmiany statusu zamówienia');
+            return;
+          }
+        }
+
+if (ord && nextStatus !== 'Anulowane' && ord.cancelledAt) {
+          const now = Date.now();
+          try {
+            await window.angelFirebaseStore.saveOrder({
+              ...ord,
+              status: nextStatus,
+              cancelledAt: null,
+              updatedAt: now
+            });
+            if (typeof updateOrdersBadge === 'function') updateOrdersBadge();
+            if (state.view === 'orders' && typeof renderOrdersScreen === 'function') renderOrdersScreen();
+            if (state.view === 'clientOrders' && typeof renderClientOrdersStatusScreen === 'function') renderClientOrdersStatusScreen();
+            if (state.view === 'orderDetails' && typeof renderClientOrderDetailsScreen === 'function') {
+              renderClientOrderDetailsScreen(orderId);
+            }
+            showToast(`Status ${orderId}: ${nextStatus}`);
             return;
           } catch (err) {
             console.error(err);
@@ -6984,7 +7045,7 @@ function handleInitialHashRouting() {
 
     setInterval(() => {
       updateOrdersBadge();
-      if (state.view === 'orders' && !isCurrentUserAdmin()) {
+      if (state.view === 'orders') {
         renderOrdersScreen();
       }
     }, 60000);
