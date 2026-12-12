@@ -255,6 +255,35 @@
         </div>
       </div>
 
+<!-- Wstaw w #checkoutScreen tuż przed <div id="checkoutStepCartView"> -->
+<div id="checkoutStepper" class="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+  <button
+    id="stepperStep1Btn"
+    type="button"
+    onclick="backToCheckoutCartStep()"
+    class="p-3 rounded-2xl border border-rose-600 bg-rose-50/70 text-left transition-all"
+  >
+    <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Krok 1</div>
+    <div class="text-xs sm:text-sm font-black text-zinc-900">Koszyk i rabat</div>
+  </button>
+
+  <div
+    id="stepperStep2Box"
+    class="p-3 rounded-2xl border border-zinc-200 bg-white text-left opacity-70 transition-all"
+  >
+    <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Krok 2</div>
+    <div class="text-xs sm:text-sm font-black text-zinc-900">Dostawa i płatność</div>
+  </div>
+
+  <div
+    id="stepperStep3Box"
+    class="p-3 rounded-2xl border border-zinc-200 bg-white text-left opacity-70 transition-all"
+  >
+    <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Krok 3</div>
+    <div class="text-xs sm:text-sm font-black text-zinc-900">Potwierdzenie</div>
+  </div>
+</div>
+
       <!-- Krok 1: Koszyk i kod rabatowy -->
       <div id="checkoutStepCartView" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-white rounded-3xl border border-zinc-200 p-6 space-y-4">
@@ -317,6 +346,42 @@
 
         <form id="paymentAndDeliveryForm" onsubmit="submitCardOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div class="lg:col-span-7 space-y-6">
+<!-- Wstaw w #paymentAndDeliveryForm na początku kolumny lg:col-span-7 -->
+<div class="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+  <div class="text-xs font-bold uppercase tracking-wider text-zinc-700">Dane kontaktowe odbiorcy</div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div>
+      <label for="customerFullNameInput" class="block text-xs font-semibold text-zinc-600 mb-1">Imię i nazwisko *</label>
+      <input
+        id="customerFullNameInput"
+        type="text"
+        required
+        placeholder="Jan Kowalski"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:border-zinc-900 focus:outline-none"
+      />
+    </div>
+    <div>
+      <label for="customerPhoneInput" class="block text-xs font-semibold text-zinc-600 mb-1">Telefon (SMS / kurier) *</label>
+      <input
+        id="customerPhoneInput"
+        type="tel"
+        required
+        placeholder="+48 600 000 000"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:border-zinc-900 focus:outline-none"
+      />
+    </div>
+  </div>
+  <div>
+    <label for="customerEmailInput" class="block text-xs font-semibold text-zinc-600 mb-1">E-mail do potwierdzenia zamówienia *</label>
+    <input
+      id="customerEmailInput"
+      type="email"
+      required
+      placeholder="jan.kowalski@domena.pl"
+      class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:border-zinc-900 focus:outline-none"
+    />
+  </div>
+</div>
             <div class="space-y-3">
               <label class="block text-xs font-bold uppercase tracking-wider text-zinc-700">Sposób dostawy</label>
               <div id="noCarriersNotice" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
@@ -369,6 +434,12 @@
 
             <div class="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-4">
               <div class="text-xs font-bold uppercase tracking-wider text-zinc-700">Dane karty płatniczej</div>
+<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200/90 text-[11px] font-medium text-emerald-900"> <!--ZAZNACZ-->
+                  <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"> <!--ZAZNACZ-->
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /> <!--ZAZNACZ-->
+                  </svg> <!--ZAZNACZ-->
+                  <span>Połączenie szyfrowane SSL/HTTPS. Nie przechowujemy pełnego numeru karty ani kodu CVV/CVC w jawnej formie.</span> <!--ZAZNACZ-->
+                </div> <!--ZAZNACZ-->
 
               <div>
                 <label for="cardNumberInput" class="block text-xs font-semibold text-zinc-600 mb-1">Numer karty *</label>
@@ -1585,6 +1656,17 @@
           <span>Wartość koszyka</span>
           <span id="cartSubtotalLabel">0 zł</span>
         </div>
+<!-- Wstaw w stopce #cartDrawerOverlay, nad przyciskiem #checkoutBtn -->
+<div class="flex items-center justify-between gap-2 pt-1">
+  <button
+    type="button"
+    onclick="clearCart()"
+    class="text-xs font-bold text-zinc-500 hover:text-rose-600 transition-colors"
+  >
+    Wyczyść koszyk
+  </button>
+  <span id="cartDrawerHint" class="text-[11px] text-zinc-500"></span>
+</div>
 
         <button
           id="checkoutBtn"
@@ -2973,7 +3055,7 @@
     }
     window.changeCartQty = changeCartQty;
 
-    function removeCartItem(idx) {
+function removeCartItem(idx) {
       state.cart.splice(idx, 1);
       renderCartUI();
       if (state.view === 'checkout') {
@@ -2983,6 +3065,20 @@
       persistUserWorkspace();
     }
     window.removeCartItem = removeCartItem;
+
+    function clearCart() {
+      if (!Array.isArray(state.cart) || state.cart.length === 0) return;
+      state.cart = [];
+      state.promoCode = null;
+      renderCartUI();
+      if (state.view === 'checkout') {
+        renderCheckoutCartStep();
+        renderPaymentOrderSummary();
+      }
+      persistUserWorkspace();
+      showToast('Wyczyszczono koszyk');
+    }
+    window.clearCart = clearCart;
 
     function getCartSubtotal() {
       return state.cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
@@ -3054,6 +3150,17 @@
       if (drawerCount) drawerCount.textContent = `${totalQty} szt.`;
       const subLabel = document.getElementById('cartSubtotalLabel');
       if (subLabel) subLabel.textContent = formatPLN(subtotal);
+
+const drawerHint = document.getElementById('cartDrawerHint');
+if (drawerHint) {
+  if (state.cart.length === 0) {
+    drawerHint.textContent = '';
+  } else if (threshold > 0 && subtotal >= threshold) {
+    drawerHint.textContent = 'Darmowa wysyłka aktywna';
+  } else {
+    drawerHint.textContent = `${totalQty} szt. w koszyku`;
+  }
+}
 
       const freeText = document.getElementById('freeShippingText');
       const freeBar = document.getElementById('freeShippingBar');
@@ -3145,6 +3252,7 @@
       if (ind) ind.textContent = 'Krok 1: Koszyk i kod rabatowy';
       setActiveScreen('checkout');
       renderCheckoutCartStep();
+updateCheckoutStepper(1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.openCheckoutScreen = openCheckoutScreen;
@@ -3233,6 +3341,8 @@
       const ind = document.getElementById('checkoutStepIndicator');
       if (ind) ind.textContent = 'Krok 2: Dostawa i płatność kartą';
       populateCheckoutCarriers();
+prefillCheckoutContactFields();
+updateCheckoutStepper(2);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.goToPaymentStep = goToPaymentStep;
@@ -3244,8 +3354,74 @@
       const ind = document.getElementById('checkoutStepIndicator');
       if (ind) ind.textContent = 'Krok 1: Koszyk i kod rabatowy';
       renderCheckoutCartStep();
+updateCheckoutStepper(1);
     }
     window.backToCheckoutCartStep = backToCheckoutCartStep;
+
+function updateCheckoutStepper(activeStep = 1) {
+      const s1 = document.getElementById('stepperStep1Btn');
+      const s2 = document.getElementById('stepperStep2Box');
+      const s3 = document.getElementById('stepperStep3Box');
+      if (!s1 || !s2 || !s3) return;
+
+      const activeCls = 'p-3 rounded-2xl border border-rose-600 bg-rose-50/70 text-left transition-all';
+      const doneCls = 'p-3 rounded-2xl border border-emerald-300 bg-emerald-50/50 text-left transition-all';
+      const idleCls = 'p-3 rounded-2xl border border-zinc-200 bg-white text-left opacity-70 transition-all';
+
+      s1.className = activeStep === 1 ? activeCls : doneCls;
+      s1.disabled = activeStep === 3;
+      s2.className = activeStep === 2 ? activeCls : (activeStep > 2 ? doneCls : idleCls);
+      s3.className = activeStep === 3 ? doneCls : idleCls;
+    }
+    window.updateCheckoutStepper = updateCheckoutStepper;
+
+function prefillCheckoutContactFields() {
+  const nameInp = document.getElementById('customerFullNameInput');
+  const phoneInp = document.getElementById('customerPhoneInput');
+  const emailInp = document.getElementById('customerEmailInput');
+
+  const user = state.currentUser;
+  const email = user?.email ? normalizeEmail(user.email) : '';
+  const profileName = email && window.PROFILE_NAMES?.[email]
+    ? window.PROFILE_NAMES[email]
+    : (user?.displayName || '');
+
+  if (nameInp && !nameInp.value.trim() && profileName) {
+    nameInp.value = profileName;
+  }
+  if (emailInp && !emailInp.value.trim() && email) {
+    emailInp.value = email;
+  }
+  if (phoneInp && !phoneInp.value.trim() && state.customerPhone) {
+    phoneInp.value = state.customerPhone;
+  }
+}
+
+window.prefillCheckoutContactFields = prefillCheckoutContactFields;
+
+// Pobranie i walidacja danych odbiorcy z formularza płatności
+function getCheckoutCustomerContact() {
+  const fullName = (document.getElementById('customerFullNameInput')?.value || '').trim();
+  const phone = (document.getElementById('customerPhoneInput')?.value || '').trim();
+  const email = normalizeEmail(document.getElementById('customerEmailInput')?.value || '');
+
+  if (fullName.length < 2) {
+    showToast('Podaj imię i nazwisko odbiorcy');
+    return null;
+  }
+  if (phone.replace(/\D+/g, '').length < 7) {
+    showToast('Podaj prawidłowy numer telefonu');
+    return null;
+  }
+  if (!email || !email.includes('@')) {
+    showToast('Podaj prawidłowy adres e-mail');
+    return null;
+  }
+
+  state.customerPhone = phone;
+  return { fullName, phone, email };
+}
+window.getCheckoutCustomerContact = getCheckoutCustomerContact;
 
     function populateCheckoutCarriers() {
       const notice = document.getElementById('noCarriersNotice');
@@ -3366,6 +3542,9 @@
         return;
       }
 
+const contact = getCheckoutCustomerContact(); //ZAZNACZ
+      if (!contact) return; //ZAZNACZ
+
       const carrier = window.CARRIERS.find((c) => c.id === (document.getElementById('carrierSelect')?.value || '')) || window.CARRIERS[0];
       const mode = document.getElementById('deliveryModeSelect')?.value || (carrier.supportsLocker ? 'locker' : 'courier');
       const modeLabel = mode === 'courier' ? 'Kurier' : 'Punkt odbioru / Paczkomat';
@@ -3386,7 +3565,7 @@
       const orderId = `#AK-${Math.floor(10000 + Math.random() * 90000)}`;
       const now = Date.now();
 
-      const orderObj = {
+const orderObj = {
         id: orderId,
         status: 'Zamówiono',
         cancelledAt: null,
@@ -3394,8 +3573,9 @@
         createdAt: now,
         updatedAt: now,
         customerUid: state.currentUser?.uid || '',
-        customerName: state.currentUser ? (window.PROFILE_NAMES[normalizeEmail(state.currentUser.email)] || state.currentUser.displayName || state.currentUser.email) : 'Klient',
-        customerEmail: normalizeEmail(state.currentUser?.email || ''),
+        customerName: contact.fullName,
+        customerEmail: contact.email,
+        customerPhone: contact.phone,
         delivery: `${carrier.name} — ${modeLabel} (${detail})`,
         items: state.cart.map((i) => ({ ...i })),
         totals: { subtotal, discount, shippingFee, total }
@@ -3430,6 +3610,7 @@
       document.getElementById('checkoutOrderedView')?.classList.remove('hidden');
       const ind = document.getElementById('checkoutStepIndicator');
       if (ind) ind.textContent = 'Zamówiono';
+updateCheckoutStepper(3);
       document.getElementById('paymentAndDeliveryForm')?.reset();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4701,6 +4882,7 @@
       updateWishlistBadge();
       renderCartUI();
       renderProductsGrid();
+prefillCheckoutContactFields();
     };
 
     function renderAllStoreUI() {
@@ -6430,6 +6612,7 @@ state.ordersFilters = state.ordersFilters || {
               <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Klient</div>
               <div class="text-sm font-extrabold text-zinc-900">${escapeXml(ord.customerName || 'Klient')}</div>
               ${ord.customerEmail ? `<div class="text-xs text-zinc-500">${escapeXml(ord.customerEmail)}</div>` : ''}
+${ord.customerPhone ? `<div class="text-xs font-semibold text-zinc-700">Tel: ${escapeXml(ord.customerPhone)}</div>` : ''}
             </div>
 
             <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-1">
@@ -6719,6 +6902,40 @@ async function handleAdminSelectStoreTheme(themeKey) {
 }
 window.handleAdminSelectStoreTheme = handleAdminSelectStoreTheme;
 
+function initPaymentErgonomics() {
+  const numInp = document.getElementById('cardNumberInput');
+  const expInp = document.getElementById('cardExpiryInput');
+  const cvvInp = document.getElementById('cardCvvInput');
+
+  if (numInp) {
+    numInp.setAttribute('autocomplete', 'cc-number');
+    numInp.addEventListener('input', () => {
+      const digits = numInp.value.replace(/\D+/g, '').slice(0, 19);
+      numInp.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+    });
+  }
+
+  if (expInp) {
+    expInp.setAttribute('autocomplete', 'cc-exp');
+    expInp.addEventListener('input', () => {
+      const digits = expInp.value.replace(/\D+/g, '').slice(0, 4);
+      if (digits.length >= 3) {
+        expInp.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      } else {
+        expInp.value = digits; 
+      }
+    });
+  }
+
+  if (cvvInp) {
+    cvvInp.setAttribute('autocomplete', 'cc-csc');
+    cvvInp.addEventListener('input', () => {
+      cvvInp.value = cvvInp.value.replace(/\D+/g, '').slice(0, 4);
+    });
+  }
+}
+document.addEventListener('DOMContentLoaded', initPaymentErgonomics);
+
 function handleInitialHashRouting() {
       const rawHash = decodeURIComponent(window.location.hash || '').replace(/^#/, '').trim();
       if (!rawHash) return;
@@ -6929,6 +7146,7 @@ const themeConfigDocRef = doc(db, "store_meta", "theme_config");
         customerUid: pick(data?.customerUid, ""),
         customerName: pick(data?.customerName, "Klient"),
         customerEmail: pick(data?.customerEmail, "").toLowerCase(),
+customerPhone: pick(data?.customerPhone, ""),
         delivery: pick(data?.delivery, ""),
         items: Array.isArray(data?.items) ? data.items : [],
         totals: data?.totals || { subtotal: 0, discount: 0, shippingFee: 0, total: 0 }
